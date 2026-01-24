@@ -6,6 +6,7 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [tomorrow, setTomorrow] = useState(null);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState([]);
   const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
 
   const fetchWeather = async () => {
@@ -18,6 +19,10 @@ function App() {
       }
       const data = await res.json();
       setWeather(data);
+      setHistory((prev) => {
+        const filtered = prev.filter((c) => c !== data.name);
+        return [data.name, ...filtered].slice(0, 5);
+      });
       fetchTomorrow();
     } catch (err) {
       setWeather(null);
@@ -52,6 +57,22 @@ function App() {
         onChange={(e) => setCity(e.target.value)}
       />
       <button onClick={fetchWeather} style={{ marginLeft: "8px" }}>検索</button>
+
+      {history.length > 0 && (
+        <div style={{ marginTop: "10px" }}>
+          <h3>検索履歴</h3>
+          <ul>{history.map((item, index) => (
+            <li
+              key={index}
+              style={{ cursor: "pointer", color: "blue" }}
+              onClick={() => setCity(item)}
+              >
+              {item}
+            </li>
+          ))}
+          </ul>
+        </div>
+      )}
 
       {error && <p style={{ color: "red" }}>{error}</p>}
       {weather && (
